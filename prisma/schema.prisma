@@ -1,0 +1,52 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Game {
+  id        String   @id @default(uuid())
+  startTime DateTime @default(now())
+  endTime   DateTime?
+
+  foundCharacters GameCharacter[]
+
+  createdAt DateTime @default(now())
+}
+
+model Character {
+  id    Int     @id @default(autoincrement())
+  name  String  @unique
+
+  // Normalized coordinates (0 → 1)
+  xMin  Float
+  xMax  Float
+  yMin  Float
+  yMax  Float
+
+  foundIn GameCharacter[]
+}
+
+model GameCharacter {
+  id           Int       @id @default(autoincrement())
+  gameId       String
+  characterId  Int
+  foundAt      DateTime  @default(now())
+
+  game         Game      @relation(fields: [gameId], references: [id])
+  character    Character @relation(fields: [characterId], references: [id])
+
+  @@unique([gameId, characterId])
+}
+
+model Score {
+  id       Int      @id @default(autoincrement())
+  name     String
+  timeMs   Int
+  gameId   String
+  createdAt DateTime @default(now())
+}
+
